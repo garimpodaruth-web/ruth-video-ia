@@ -31,7 +31,12 @@ if (-not (Test-Path -LiteralPath $Config)) { throw 'Execute configurar_drive.py 
 & $Python -m py_compile $Monitor
 if ($LASTEXITCODE -ne 0) { throw 'Falha na verificacao de sintaxe.' }
 $User = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-$Action = New-ScheduledTaskAction -Execute $Python -Argument ('-u "' + $Monitor + '"') -WorkingDirectory $Root
+$PythonW = Join-Path (Split-Path -Parent $Python) 'pythonw.exe'
+if (-not (Test-Path -LiteralPath $PythonW -PathType Leaf)) { throw 'pythonw.exe nao localizado.' }
+$Launcher = Join-Path $Root 'monitor_sem_console.pyw'
+if (-not (Test-Path -LiteralPath $Launcher)) { throw 'Launcher ausente.' }
+$Action = New-ScheduledTaskAction -Execute $PythonW -Argument ('"' + $Launcher + '"') -WorkingDirectory $Root
+Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 $Trigger = New-ScheduledTaskTrigger -AtLogOn -User $User
 $Principal = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -RunLevel Limited
 $Settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 5) -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
