@@ -125,7 +125,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         pos += len(chunk)
         end = duration*pos/len(words)
         safe = " ".join(chunk).replace("{","").replace("}","").replace("\\","")
-        header += f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{{\\\\fad(70,70)}}{safe}\n"
+        header += f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{{\\fad(70,70)}}{safe}\n"
     p.write_text(header,encoding="utf-8-sig")
 
 def render(p, output, partial=False):
