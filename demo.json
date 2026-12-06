@@ -1,0 +1,16 @@
+{
+  "scenes": [
+    {
+      "title": "Bem-vinda ao Garimpo",
+      "speech": "Aqui você encontra ideias para facilitar o seu dia."
+    },
+    {
+      "title": "Achadinhos com carinho",
+      "speech": "Confira nossas dicas e compare os preços antes de comprar."
+    },
+    {
+      "title": "Acompanhe o perfil",
+      "speech": "Siga o Garimpo da Ruth para descobrir novos achadinhos."
+    }
+  ]
+}
