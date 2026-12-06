@@ -10,10 +10,20 @@ if ($Remover) {
     return
 }
 $Root = $PSScriptRoot
-$Python = (& python -c "import sys; print(sys.executable)").Trim()
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $Python)) {
-    throw 'Python nao localizado.'
+# Resolve the executable without relying on console encoding of accented paths.
+$Candidates = @()
+$Cmd = Get-Command python.exe -ErrorAction SilentlyContinue
+if ($Cmd) { $Candidates += $Cmd.Source }
+$Candidates += (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python314\python.exe')
+$Python = $null
+foreach ($Candidate in $Candidates) {
+    if ($Candidate -and (Test-Path -LiteralPath $Candidate -PathType Leaf) -and $Candidate -notlike '*\Microsoft\WindowsApps\*') {
+        & $Candidate -c "import sys; assert sys.version_info.major == 3"
+        if ($LASTEXITCODE -eq 0) { $Python = $Candidate; break }
+    }
 }
+if (-not $Python) { throw 'Python nao localizado. Execute Get-Command python.exe.' }
+Write-Host "Python: $Python"
 $Monitor = Join-Path $Root 'monitor_pro.py'
 $Config = Join-Path $HOME '.ruth_flow_config.json'
 if (-not (Test-Path -LiteralPath $Monitor)) { throw 'Monitor ausente.' }
