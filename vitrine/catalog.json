@@ -1,3 +1,18 @@
 {
-  "products": []
+  "products": [
+    {
+      "id": "TT-20261206-01",
+      "name": "Kit Semélle QR PRO + Gloss Reparador de Pontas",
+      "platform": "TikTok Shop",
+      "category": "Beleza",
+      "url": "https://vt.tiktok.com/ZS95ueN727t6H-hhMXM/"
+    },
+    {
+      "id": "TT-20261206-02",
+      "name": "Cortina LED 3x3m 300 LEDs",
+      "platform": "TikTok Shop",
+      "category": "Decoração",
+      "url": "https://vt.tiktok.com/ZS95ueQyqAKXm-sSJNT/"
+    }
+  ]
 }
