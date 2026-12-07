@@ -3,9 +3,10 @@ import json
 import re
 from pathlib import Path
 from importar_flow import IMAGE
+from catalogo_visual import catalog, inspect_images, script_for
 
 def prepare(src, seen, log):
-    from PIL import Image
+    rows = catalog()
     for folder in sorted(src.iterdir()):
         if not folder.is_dir():
             continue
@@ -23,10 +24,14 @@ def prepare(src, seen, log):
             if seen.get(folder) != snap:
                 seen[folder] = snap
                 continue
-            for p in images:
-                with Image.open(p) as im:
-                    im.verify()
-            name = match.group(4).strip()
+            original_images = images[:]
+            quality = inspect_images(images)
+            images = [folder / q["file"] for q in quality]
+            if not images:
+                continue
+            key = "-".join(match.groups()[:3])
+            row = rows.get(key, {})
+            name = row.get("nome") or match.group(4).strip()
             # Folder name is the only trusted product metadata offline.
             # No claims about features, brand, discounts or personal experience.
             speech = [
@@ -37,6 +42,8 @@ def prepare(src, seen, log):
                 "Compare as informações antes de escolher.",
                 "Gostou? Confira os detalhes."
             ]
+            if row:
+                speech = script_for(row)
             scenes = []
             for i, line in enumerate(speech):
                 index = round(i * (len(images)-1) / 5)
@@ -45,14 +52,16 @@ def prepare(src, seen, log):
                     arquivoImagem=images[index].name, arquivoVideo=None,
                     falaPublicitaria=line, legenda=line, palavrasDestaque=[]))
             data = dict(studio="Ruth Video IA", empresa="Garimpo da Ruth",
-                narracaoFeminina="Dora", produto=dict(nome=name,categoria="",
-                estiloVisual="Previa privada com imagens originais",linkProduto="",linkAfiliado="",
+                narracaoFeminina="Dora", produto=dict(nome=name,categoria=row.get("categoria",""),
+                estiloVisual="Previa privada com imagens originais",linkProduto=row.get("linkProduto",""),linkAfiliado=row.get("linkAfiliado",""),
                 descricao="",beneficios=""), cenas=scenes,
                 status="previa_privada", origem="imagens fornecidas pela usuaria",
                 autorizacao_comercial="nao verificada", publicacao="proibida",
-                analise_visual="nao realizada; selecao por ordem de arquivo",
+                analise_visual="verificacao tecnica; reconhecimento semantico nao realizado",
+                qualidade_imagens=quality, catalogo_id=key, dados_catalogo=row,
+                licenca_declarada=row.get("licenca_declarada",""),
                 pedido_automatico=True)
-            if snap != tuple((p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in images):
+            if snap != tuple((p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in original_images):
                 continue
             target = folder / "pedido_auto.json"
             # Exclusive create; no overwrite of a concurrent request.
