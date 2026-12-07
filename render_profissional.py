@@ -11,14 +11,16 @@ from pathlib import Path
 
 from importar_flow import import_order, ff, probe, ass_time, read_json, VIDEO
 
-VERSION = "pro1"
+VERSION = "pro2-vitrine"
+MIN_DURATION = 26
+MAX_DURATION = 35.2
 SEMELLE = [
     ("Quer dar mais atenção à finalização do seu cabelo?", ["finalização"]),
     ("Conheça o kit capilar da Semélle.", ["Semélle"]),
     ("O QR Pro é um protetor térmico.", ["QR", "Pro", "térmico"]),
     ("E o gloss é um reparador de pontas.", ["gloss", "pontas"]),
     ("São dois produtos para complementar sua rotina de cuidados.", ["dois", "cuidados"]),
-    ("Gostou desse achadinho? Confira os detalhes do kit!", ["achadinho", "Confira"]),
+    ("Gostou desse achadinho? Confira os detalhes do produto!", ["achadinho", "Confira"]),
 ]
 
 def plan(data, found, missing):
@@ -101,6 +103,72 @@ def overlay(path,first,last):
         d.text((322,1008),"Confira os detalhes do kit",font=f,fill="#38251E",anchor="mm")
     img.save(path)
 
+def vitrine_card(path, product):
+    """Original instructional graphic, not a fabricated TikTok screenshot."""
+    import os
+    import textwrap
+    from PIL import Image, ImageDraw, ImageFont
+    fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    def font(size):
+        return ImageFont.truetype(str(fonts / "arialbd.ttf"), size)
+    im = Image.new("RGB", (720, 1280), "#FFF3EA")
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((48, 76, 600, 148), 28, fill="#E7A9BA")
+    d.text((324, 112), "GARIMPO DA RUTH", font=font(30), fill="#56392E", anchor="mm")
+    d.text((324, 220), "Como encontrar", font=font(48), fill="#56392E", anchor="mm")
+    d.text((324, 278), "este produto?", font=font(48), fill="#56392E", anchor="mm")
+    for i, (line1, line2) in enumerate([
+        ("Abra nosso perfil", "no TikTok"),
+        ("Toque na sacola", "da vitrine"),
+        ("Escolha este produto", "e abra os detalhes"),
+    ]):
+        y = 352 + i * 153
+        d.rounded_rectangle((48, y, 600, y+130), 24, fill="#FFFFFF")
+        d.ellipse((69, y+35, 129, y+95), fill="#E7A9BA")
+        d.text((99, y+65), str(i+1), font=font(34), fill="#56392E", anchor="mm")
+        d.text((150, y+24), line1, font=font(30), fill="#56392E")
+        d.text((150, y+67), line2, font=font(27), fill="#69483E")
+    name = " ".join(str(product).split())
+    # Wrap by measured pixels, preserve the name in the report.
+    words = name.split()
+    lines, line = [], ""
+    for word in words:
+        trial = (line + " " + word).strip()
+        if line and d.textlength(trial, font=font(27)) > 500:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    if line:
+        lines.append(line)
+    for i, line in enumerate(lines[:3]):
+        if i == 2 and len(lines) > 3:
+            line += "..."
+        d.text((324, 855+i*36), line, font=font(27), fill="#56392E", anchor="mm")
+    d.text((324, 1005), "Se disponível na vitrine", font=font(26), fill="#69483E", anchor="mm")
+    d.text((324, 1100), "PRÉVIA PRIVADA • NÃO PUBLICAR", font=font(22), fill="#56392E", anchor="mm")
+    im.save(path)
+
+def render_vitrine(work, voice, product):
+    speech = "Abra nosso perfil, toque na sacola da vitrine e procure este produto."
+    duration = narrate_for_vitrine(voice, speech, work / "vitrine.wav")
+    slot = math.ceil(max(6.0, duration + 0.40) * 25) / 25
+    if slot > 10:
+        raise ValueError("Tutorial da vitrine excedeu 10 segundos.")
+    vitrine_card(work / "vitrine.png", product)
+    ff("-y", "-loop", "1", "-framerate", "25", "-i", "vitrine.png",
+       "-i", "vitrine.wav", "-map", "0:v:0", "-map", "1:a:0",
+       "-af", "highpass=f=75,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000,adelay=120:all=1,apad",
+       "-t", f"{slot:.3f}", "-c:v", "libx264", "-preset", "veryfast",
+       "-threads", "2", "-crf", "21", "-pix_fmt", "yuv420p",
+       "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+       "vitrine.mp4", cwd=work)
+    return slot
+
+def narrate_for_vitrine(voice, speech, path):
+    from teste_video_privado import narrate
+    return narrate(voice, speech, path)
+
 def render(p,output):
     data,found,missing = import_order(p,True)
     shots = plan(data,found,missing)
@@ -152,15 +220,17 @@ def render(p,output):
                "-t",f"{slot:.3f}","-c:v","libx264","-preset","veryfast","-threads","2",
                "-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-ar","48000","-ac","2",
                f"{i}.mp4",cwd=work)
-        (work/"concat.txt").write_text("".join(f"file '{i}.mp4'\n" for i in range(len(shots))),encoding="utf-8")
+        tutorial_duration = render_vitrine(work, voice, data["produto"].get("nome", "Produto"))
+        (work/"concat.txt").write_text("".join(f"file '{i}.mp4'\n" for i in range(len(shots))) + "file 'vitrine.mp4'\n",encoding="utf-8")
         ff("-f","concat","-safe","0","-i","concat.txt","-c","copy","-movflags","+faststart","final.mp4",cwd=work)
         duration=probe(work/"final.mp4")
-        if not 20<=duration<=25.1:
+        if not MIN_DURATION<=duration<=MAX_DURATION:
             raise ValueError(f"Duracao final inesperada: {duration:.2f}s")
         staging=output.with_suffix(".mp4.part")
         shutil.copyfile(work/"final.mp4",staging)
         staging.replace(output)
     report={"versao":VERSION,"status":"previa_privada","duracao":duration,
+            "tutorial_vitrine":{"duracao":tutorial_duration,"produto":data["produto"].get("nome",""),"disponibilidade":"confirmar antes de publicar"},
             "cenas_originais_ausentes":missing,"reutilizacao":[n for n,_,_,_,r in shots if r],
             "legendas":"sincronia aproximada","voz":"Dora; licenca comercial a validar",
             "roteiro":[s for _,_,s,_,_ in shots],"publicacao":"nao autorizada"}
