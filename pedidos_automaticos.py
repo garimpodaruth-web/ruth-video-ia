@@ -1,0 +1,63 @@
+"""Offline image-to-order bridge. Private previews only; no visual inference."""
+import json
+import re
+from pathlib import Path
+from importar_flow import IMAGE
+
+def prepare(src, seen, log):
+    from PIL import Image
+    for folder in sorted(src.iterdir()):
+        if not folder.is_dir():
+            continue
+        match = re.fullmatch(r"(TT|SH|AMZ)-([0-9]{8})-([0-9]+)\s+-\s+(.+)", folder.name)
+        if not match:
+            continue
+        # Never replace an existing manual order or mix independent exports.
+        if any(folder.glob("*.json")):
+            continue
+        images = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE)
+        if not images:
+            continue
+        try:
+            snap = tuple((p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in images)
+            if seen.get(folder) != snap:
+                seen[folder] = snap
+                continue
+            for p in images:
+                with Image.open(p) as im:
+                    im.verify()
+            name = match.group(4).strip()
+            # Folder name is the only trusted product metadata offline.
+            # No claims about features, brand, discounts or personal experience.
+            speech = [
+                "Olha só esse achadinho!",
+                "Conheça os detalhes deste produto.",
+                "Veja as imagens do anúncio.",
+                "Confira se combina com sua rotina.",
+                "Compare as informações antes de escolher.",
+                "Gostou? Confira os detalhes."
+            ]
+            scenes = []
+            for i, line in enumerate(speech):
+                index = round(i * (len(images)-1) / 5)
+                scenes.append(dict(ordem=i+1, titulo="Cena "+str(i+1),
+                    duracaoSegundos=3 if i%2==0 else 4,
+                    arquivoImagem=images[index].name, arquivoVideo=None,
+                    falaPublicitaria=line, legenda=line, palavrasDestaque=[]))
+            data = dict(studio="Ruth Video IA", empresa="Garimpo da Ruth",
+                narracaoFeminina="Dora", produto=dict(nome=name,categoria="",
+                estiloVisual="Previa privada com imagens originais",linkProduto="",linkAfiliado="",
+                descricao="",beneficios=""), cenas=scenes,
+                status="previa_privada", origem="imagens fornecidas pela usuaria",
+                autorizacao_comercial="nao verificada", publicacao="proibida",
+                analise_visual="nao realizada; selecao por ordem de arquivo",
+                pedido_automatico=True)
+            if snap != tuple((p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in images):
+                continue
+            target = folder / "pedido_auto.json"
+            # Exclusive create; no overwrite of a concurrent request.
+            with target.open("x",encoding="utf-8") as f:
+                json.dump(data,f,ensure_ascii=False,indent=2)
+            log.info("Pedido privado automatico criado: %s", folder.name)
+        except Exception:
+            log.exception("Falha ao preparar imagens: %s", folder.name)
