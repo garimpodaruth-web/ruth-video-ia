@@ -14,6 +14,7 @@ import sys
 import time
 
 from importar_flow import read_json, import_order, probe
+from pedidos_automaticos import prepare
 from render_profissional import VERSION, MIN_DURATION, MAX_DURATION, plan, render
 
 ROOT=Path(__file__).resolve().parent
@@ -115,11 +116,13 @@ def main():
     ap.add_argument("--uma-vez",action="store_true")
     a=ap.parse_args()
     seen,retry={},{}
+    image_seen={}
     with single_instance():
         LOG.info("Supervisor iniciado. Previews privadas, sem publicacao.")
         while True:
             try:
                 src,dst=folders()
+                prepare(src,image_seen,LOG)
                 pass_once(src,dst,seen,retry,a.uma_vez)
             except Exception:
                 LOG.exception("Drive/configuracao indisponivel ou falha de leitura.")
