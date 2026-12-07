@@ -31,6 +31,24 @@ def prepare(src, seen, log):
                 continue
             key = "-".join(match.groups()[:3])
             row = rows.get(key, {})
+            # Fail closed for new automatic orders until actual references are reviewed.
+            if row.get("visual_status") != "compatível":
+                log.info("Aguardando analise visual: %s", key)
+                continue
+            try:
+                evidence = json.loads(row.get("visual_files","[]"))
+                expected = {x["file"]: x["size"] for x in evidence}
+                actual = {p.name: p.stat().st_size for p in original_images}
+                speech_verified = json.loads(row.get("visual_roteiro","[]"))
+                if not expected or expected != actual or len(evidence) != len(expected):
+                    log.warning("Referencias alteradas: %s", key)
+                    continue
+                if not isinstance(speech_verified,list) or len(speech_verified)!=6 or not all(isinstance(x,str) and x.strip() for x in speech_verified):
+                    log.warning("Roteiro visual invalido: %s",key)
+                    continue
+            except (ValueError,TypeError,KeyError):
+                log.warning("Analise visual invalida: %s",key)
+                continue
             name = row.get("nome") or match.group(4).strip()
             # Folder name is the only trusted product metadata offline.
             # No claims about features, brand, discounts or personal experience.
@@ -43,7 +61,7 @@ def prepare(src, seen, log):
                 "Gostou? Confira os detalhes."
             ]
             if row:
-                speech = script_for(row)
+                speech = speech_verified
             scenes = []
             for i, line in enumerate(speech):
                 index = round(i * (len(images)-1) / 5)
@@ -57,7 +75,9 @@ def prepare(src, seen, log):
                 descricao="",beneficios=""), cenas=scenes,
                 status="previa_privada", origem="imagens fornecidas pela usuaria",
                 autorizacao_comercial="nao verificada", publicacao="proibida",
-                analise_visual="verificacao tecnica; reconhecimento semantico nao realizado",
+                analise_visual="referencias revisadas pela Ruth IA; correspondencia por nome e tamanho",
+                prompt_pov=row.get("visual_prompt_pov",""),
+                observacoes_visuais=row.get("visual_observacoes",""),
                 qualidade_imagens=quality, catalogo_id=key, dados_catalogo=row,
                 licenca_declarada=row.get("licenca_declarada",""),
                 pedido_automatico=True)
