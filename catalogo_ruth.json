@@ -20,7 +20,10 @@
       "potencial": "Kit confirmado pela usuária. Validar preço, comissão, link e métricas para o kit completo; dados anteriores referiam-se ao Gloss.",
       "licenca_declarada": "autorizada",
       "visual_status": "inconclusivo",
-      "visual_observacoes": "Usuária confirmou venda conjunta QR PRO e Gloss. Conferir todas as imagens e link do kit."
+      "visual_observacoes": "QR PRO branco 200 ml e Gloss transparente 30 ml; quatro imagens correspondem ao kit, mas 204323 anuncia Black Friday 25% e deve ser excluída até validar promoção.",
+      "visual_files": "[{\"file\":\"Screenshot_20261206_204340_TikTok.jpg\",\"size\":468449},{\"file\":\"Screenshot_20261206_204334_TikTok.jpg\",\"size\":600848},{\"file\":\"Screenshot_20261206_204329_TikTok.jpg\",\"size\":676527},{\"file\":\"Screenshot_20261206_204323_TikTok.jpg\",\"size\":623668}]",
+      "visual_roteiro": "[\"Olha esse kit para os cabelos!\",\"Conheça o fluido QR PRO.\",\"E o reparador Gloss.\",\"Dois frascos, uma combinação.\",\"Confira os detalhes de cada produto.\",\"Veja o kit na vitrine.\"]",
+      "visual_prompt_pov": "POV 9:16, penteadeira, luz natural; referência 204329. Preserve QR PRO branco 200 ml com borrifador e Gloss transparente 30 ml com dosador, rótulos e proporções; movimento de câmera suave, sem demonstração de eficácia, sem promoção."
     },
     {
       "id": "TT-20261206-02",
@@ -37,7 +40,12 @@
       "vendedor": "Não verificado",
       "avaliacao": "Não verificada",
       "potencial": "Prioridade alta; 22,4 mil/7d; faixa pública de comissão 10–15%. Fonte: https://sendyx.com/radar/produto/cortina-led-3x3-metros-300-leds-festa-casamento-1737462444515296670",
-      "licenca_declarada": "autorizada"
+      "licenca_declarada": "autorizada",
+      "visual_status": "inconclusivo",
+      "visual_observacoes": "Quatro referências mostram cortinas em branco quente, frio e multicolorido; não confirmar variantes, controle, USB ou resistência à água pela imagem. Preferir referência 203853, sem prometer acessórios.",
+      "visual_files": "[{\"file\":\"Screenshot_20261206_203928_TikTok.jpg\",\"size\":881022},{\"file\":\"Screenshot_20261206_203915_TikTok.jpg\",\"size\":924549},{\"file\":\"Screenshot_20261206_203904_TikTok.jpg\",\"size\":863893},{\"file\":\"Screenshot_20261206_203853_TikTok.jpg\",\"size\":819679}]",
+      "visual_roteiro": "[\"Quer uma decoração mais aconchegante?\",\"Conheça essa cortina de luzes.\",\"Veja o efeito luminoso.\",\"Imagine no seu cantinho.\",\"Confira as opções no anúncio.\",\"Veja os detalhes na vitrine.\"]",
+      "visual_prompt_pov": "POV 9:16, aproximação suave de cortina de fios verticais branco quente conforme 203853; sem alterar cor, número de fios, sem simular controle ou impermeabilidade."
     },
     {
       "id": "TT-20261206-03",
@@ -54,7 +62,12 @@
       "vendedor": "Não verificado",
       "avaliacao": "Não verificada",
       "potencial": "Prioridade alta; 7,2 mil/7d; faixa pública de comissão 10–15%. Fonte: https://sendyx.com/radar/categoria/cozinha",
-      "licenca_declarada": "autorizada"
+      "licenca_declarada": "autorizada",
+      "visual_status": "inconclusivo",
+      "visual_observacoes": "Seis referências mostram tesoura multilâminas; marcas CASVIA e X-Chef e cabos de cores diferentes aparecem. Identidade exata da variante não confirmada. Preferir referência verde/branco 203822 somente após validar anúncio; pente de limpeza ilustrado, inclusão não confirmada.",
+      "visual_files": "[{\"file\":\"Screenshot_20261206_203845_TikTok.jpg\",\"size\":395993},{\"file\":\"Screenshot_20261206_203840_TikTok.jpg\",\"size\":657285},{\"file\":\"Screenshot_20261206_203835_TikTok.jpg\",\"size\":283005},{\"file\":\"Screenshot_20261206_203818_TikTok.jpg\",\"size\":706865},{\"file\":\"Screenshot_20261206_203822_TikTok.jpg\",\"size\":486934},{\"file\":\"Screenshot_20261206_203829_TikTok.jpg\",\"size\":795197}]",
+      "visual_roteiro": "[\"Olha esse achadinho de cozinha!\",\"Conheça a tesoura para temperos.\",\"Veja as lâminas paralelas.\",\"Imagine preparando suas receitas.\",\"Confira o modelo no anúncio.\",\"Veja os detalhes na vitrine.\"]",
+      "visual_prompt_pov": "POV 9:16, bancada de cozinha, tesoura verde e branca da referência 203822, manter geometria e lâminas paralelas; corte ilustrativo de cebolinha, mãos afastadas das lâminas, sem marca inventada."
     },
     {
       "id": "TT-20261206-04",
