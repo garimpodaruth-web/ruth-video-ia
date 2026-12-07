@@ -15,6 +15,7 @@ import time
 
 from importar_flow import read_json, import_order, probe
 from pedidos_automaticos import prepare
+from sincronizar_catalogo import refresh
 from render_profissional import VERSION, MIN_DURATION, MAX_DURATION, plan, render
 
 ROOT=Path(__file__).resolve().parent
@@ -122,6 +123,7 @@ def main():
         while True:
             try:
                 src,dst=folders()
+                refresh(LOG)
                 prepare(src,image_seen,LOG)
                 pass_once(src,dst,seen,retry,a.uma_vez)
             except Exception:
