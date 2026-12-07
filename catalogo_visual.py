@@ -4,7 +4,12 @@ from pathlib import Path
 from PIL import Image, ImageOps, ImageStat
 
 def catalog():
-    data = json.loads((Path(__file__).parent / "catalogo_ruth.json").read_text(encoding="utf-8"))
+    from sincronizar_catalogo import validate
+    root = Path(__file__).parent
+    try:
+        data = validate((root / "catalogo_cache.json").read_bytes())
+    except (OSError, ValueError, TypeError, AttributeError):
+        data = validate((root / "catalogo_ruth.json").read_bytes())
     result = {}
     for row in data["products"]:
         key = row["id"]
