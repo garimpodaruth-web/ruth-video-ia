@@ -14,7 +14,7 @@ import sys
 import time
 
 from importar_flow import read_json, import_order, probe
-from render_profissional import VERSION, plan, render
+from render_profissional import VERSION, MIN_DURATION, MAX_DURATION, plan, render
 
 ROOT=Path(__file__).resolve().parent
 STATE=Path(os.environ.get("LOCALAPPDATA",str(Path.home())))/"RuthVideoIA"
@@ -93,7 +93,7 @@ def pass_once(src,dst,seen,retry,force=False):
             output=dst/f"{name}_{key}_PRO_PREVIA.mp4"
             if output.exists():
                 # Never overwrite an existing preview; flag invalid output for manual review.
-                if not 20<=probe(output)<=25.1:
+                if not MIN_DURATION<=probe(output)<=MAX_DURATION:
                     raise ValueError("Previa existente com duracao invalida; revisar: "+output.name)
                 if not output.with_suffix(".json").exists():
                     LOG.warning("MP4 existente sem relatorio; revisar: %s",output.name)
